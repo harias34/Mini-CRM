@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Customer {
+  id        String     @id @default(cuid())
+  name      String
+  email     String     @unique
+  phone     String
+  company   String
+  address   String     @default("")
+  status    String     @default("Active") // "Active" | "Inactive"
+  createdAt DateTime   @default(now())
+  leads     Lead[]
+  activities Activity[]
+}
+
+model Lead {
+  id         String   @id @default(cuid())
+  title      String
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  source     String
+  status     String   @default("New") // "New" | "Contacted" | "Interested" | "Converted" | "Lost"
+  value      Float    @default(0)
+  createdAt  DateTime @default(now())
+}
+
+model Activity {
+  id           String   @id @default(cuid())
+  customerId   String
+  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  type         String   // "Call" | "Meeting" | "Follow-up" | "Email" | "Note"
+  description  String
+  activityDate DateTime @default(now())
+}
